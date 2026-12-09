@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/progress/{itemId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /certificates/{certificateId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.certificateId == certificateId
+        && request.resource.data.title is string
+        && request.resource.data.studentName is string;
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.certificateId == certificateId;
+      allow delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+    }
+  }
+}
