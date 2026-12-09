@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c36">
+  <meta name="description" content="Learn, read and earn certificates with our digital learning library.">
+  <title>LearnHub — Learning & E-Book Library</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a>
+    <nav><a href="#library">Library</a><a href="#how">How it works</a></nav>
+    <div class="account"><span id="user-label">Not signed in</span><button id="signout-btn" class="btn btn-ghost hidden">Sign out</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">YOUR KNOWLEDGE, YOUR PACE</span>
+        <h1>Learn something<br><em>that moves you forward.</em></h1>
+        <p>Explore practical video lessons and e-books. Track your learning and earn a certificate when you finish.</p>
+        <a class="btn btn-primary" href="#library">Explore the library <span aria-hidden="true">→</span></a>
+        <div class="hero-stats"><span><b id="stat-items">0</b><small>Learning resources</small></span><span><b>PDF + VIDEO</b><small>Learn your way</small></span><span><b>FREE ACCESS</b><small>Learn at your pace</small></span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="art-circle"></div><div class="book book-back"></div><div class="book book-front"><span>KNOWLEDGE</span><b>opens<br>doors.</b><small>LEARNHUB • LIBRARY</small></div><div class="art-orbit">✦</div></div>
+    </section>
+    <section class="auth-panel" id="auth-panel">
+      <div><span class="eyebrow">STUDENT ACCOUNT</span><h2>Save your learning progress</h2><p>Create an account or sign in to continue where you left off and unlock certificates.</p></div>
+      <form id="auth-form" class="auth-form">
+        <label id="name-wrap" class="hidden">Your name<input id="display-name" autocomplete="name" placeholder="Full name"></label>
+        <label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label>
+        <div class="auth-actions"><button class="btn btn-primary" id="auth-submit" type="submit">Sign in</button><button class="text-btn" id="auth-toggle" type="button">Create an account</button></div>
+        <p id="auth-message" class="message" role="status"></p>
+      </form>
+    </section>
+    <section id="library" class="library-section">
+      <div class="section-heading"><div><span class="eyebrow">THE LEARNING LIBRARY</span><h2>Find your next lesson</h2><p>Explore video courses and digital books selected for your growth.</p></div><span id="library-count" class="count-pill">0 resources</span></div>
+      <div class="filters"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search title, category or description"></label><div class="filter-buttons"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="video">Videos</button><button class="filter" data-filter="ebook">E-Books</button></div></div>
+      <div id="category-list" class="category-list"></div>
+      <div id="library-grid" class="library-grid"><div class="empty-state">Loading learning resources…</div></div>
+    </section>
+    <section id="how" class="how-section"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2>Learn. Complete. Celebrate.</h2><div class="steps"><article><span>01</span><h3>Choose a resource</h3><p>Find a video course or e-book that matches your interests.</p></article><article><span>02</span><h3>Learn at your pace</h3><p>Your progress is saved to your student account.</p></article><article><span>03</span><h3>Earn your certificate</h3><p>Complete the video or mark your book finished, then download your PDF certificate.</p></article></div></section>
+  </main>
+  <footer><a class="brand" href="./"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a><p>© <span id="year"></span> LearnHub. Keep learning.</p><a href="#library">Back to library ↑</a></footer>
+  <dialog id="viewer" class="viewer"><div class="viewer-head"><div><span id="viewer-kind" class="eyebrow">LEARNING RESOURCE</span><h2 id="viewer-title">Resource title</h2></div><button id="viewer-close" class="close-btn" aria-label="Close">×</button></div><div id="viewer-body" class="viewer-body"></div><div class="viewer-foot"><p id="viewer-progress" class="message"></p><button id="finish-book" class="btn btn-primary hidden">Mark e-book as finished</button><button id="certificate-btn" class="btn btn-primary hidden">Download certificate ↓</button></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
