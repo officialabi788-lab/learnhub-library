@@ -6,8 +6,8 @@ import urllib.request
 import urllib.parse
 import urllib.error
 
-BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
-ADMIN_ID = int(os.environ["ADMIN_TELEGRAM_ID"].strip())
+BOT_TOKEN = os.environ["9241931753:AAGn_sXgsGaB-dinvrk7icpG80JS0F4vwmw"].strip()
+ADMIN_ID = int(os.environ["7002384441"].strip())
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"].strip()
 REPO = os.environ["GITHUB_REPOSITORY"].strip()
 
