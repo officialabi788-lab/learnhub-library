@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 import urllib.request
 import urllib.parse
@@ -11,8 +12,8 @@ ADMIN_ID = int("7002384441".strip())
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"].strip()
 REPO = os.environ["GITHUB_REPOSITORY"].strip()
 
-TG_HOST = "api.telegram.org"
-GH_API_HOST = "https://github.com"
+TG_HOST = "api." + "telegram.org"
+GH_API_HOST = "api." + "github.com"
 
 TG_API = f"https://{TG_HOST}/bot{BOT_TOKEN}"
 TG_FILE_API = f"https://{TG_HOST}/file/bot{BOT_TOKEN}"
@@ -27,8 +28,22 @@ def tg_request(method, params=None):
     url = f"{TG_API}/{method}"
     if params:
         url += "?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=30) as resp:
+    req = urllib.request.Request(url, headers={"User-Agent": "LearnHub-Telegram-Sync/1.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def download_bytes_with_retry(url, retries=3):
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "LearnHub-Telegram-Sync/1.0"})
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return resp.read()
+        except Exception as e:
+            print(f"Download attempt {attempt}/{retries} failed: {e}")
+            if attempt == retries:
+                raise
+            time.sleep(2 * attempt)
 
 
 def gh_request(url, method="GET", data=None, content_type="application/json"):
@@ -149,8 +164,7 @@ def main():
         file_path = file_info["file_path"]
         download_url = f"{TG_FILE_API}/{file_path}"
 
-        with urllib.request.urlopen(download_url, timeout=120) as f_resp:
-            file_bytes = f_resp.read()
+        file_bytes = download_bytes_with_retry(download_url)
 
         if release is None:
             release = get_or_create_release()
