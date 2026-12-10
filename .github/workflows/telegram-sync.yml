@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync-telegram:
@@ -28,6 +29,7 @@ jobs:
         run: python bot/telegram_sync.py
 
       - name: Commit updated library
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
@@ -35,4 +37,11 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Sync new content from Telegram bot"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Trigger website deployment
+        if: steps.commit.outputs.pushed == 'true'
+        run: gh workflow run elearning-library.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
