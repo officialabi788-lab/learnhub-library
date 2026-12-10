@@ -6,14 +6,17 @@ import urllib.request
 import urllib.parse
 import urllib.error
 
-BOT_TOKEN = os.environ["9241931753:AAGn_sXgsGaB-dinvrk7icpG80JS0F4vwmw"].strip()
-ADMIN_ID = int(os.environ["7002384441"].strip())
+BOT_TOKEN = "9241931753:AAGn_sXgsGaB-dinvrk7icpG80JS0F4vwmw".strip()
+ADMIN_ID = int("7002384441".strip())
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"].strip()
 REPO = os.environ["GITHUB_REPOSITORY"].strip()
 
-TG_API = f"https://telegram.org{BOT_TOKEN}"
-TG_FILE_API = f"https://telegram.org{BOT_TOKEN}"
-GH_API = f"https://github.com{REPO}"
+TG_HOST = "api.telegram.org"
+GH_API_HOST = "https://github.com"
+
+TG_API = f"https://{TG_HOST}/bot{BOT_TOKEN}"
+TG_FILE_API = f"https://{TG_HOST}/file/bot{BOT_TOKEN}"
+GH_API = f"https://{GH_API_HOST}/repos/{REPO}"
 
 OFFSET_FILE = "data/telegram_offset.json"
 LIBRARY_FILE = "data/library.json"
