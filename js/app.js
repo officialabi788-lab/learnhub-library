@@ -73,6 +73,7 @@ async function initFirebase() {
     $("auth-form")?.addEventListener("submit",submitAuth);
     $("auth-toggle")?.addEventListener("click",()=>setAuthMode(state.mode==="signin"?"signup":"signin"));
     $("signout-btn")?.addEventListener("click",()=>state.signOut(state.auth));
+    $("verify-email-btn")?.addEventListener("click",async()=>{try{await state.sendEmailVerification(state.user);toast("Verification email sent. Open the email, verify your account, then sign out and sign in again.");}catch(e){toast(e.message);}});
   } catch(e) { console.error(e); say("auth-message","Firebase initialization failed: "+e.message,true); }
 }
 
@@ -80,6 +81,7 @@ function updateAccountUI() {
   const name=state.profile?.fullName||state.user?.displayName||state.user?.email||"";
   if($("user-label")) $("user-label").textContent=state.user?name:"Not signed in";
   $("signout-btn")?.classList.toggle("hidden",!state.user);
+  $("verify-email-btn")?.classList.toggle("hidden",!state.user||state.user.emailVerified);
   $("auth-panel")?.classList.toggle("hidden",!!state.user);
   $("dashboard")?.classList.toggle("hidden",!state.user);
   $("admin-panel")?.classList.toggle("hidden",!isAdmin());
@@ -105,7 +107,8 @@ async function submitAuth(event) {
       const cred=await state.createUserWithEmailAndPassword(state.auth,email,password);
       await state.updateProfile(cred.user,{displayName:fullName});
       await state.setDoc(state.doc(state.db,"users",cred.user.uid),{uid:cred.user.uid,fullName,email:cred.user.email,role:"student",createdAt:new Date().toISOString()});
-      say("auth-message","Account created successfully. You can now sign in.");
+      await state.sendEmailVerification(cred.user);
+      say("auth-message","Account created. Check your email for a verification link, then sign in.");
     } else {
       await state.signInWithEmailAndPassword(state.auth,email,password);
       say("auth-message","Signed in successfully.");
@@ -242,6 +245,7 @@ async function downloadCertificate() {
   try {
     const result=await api("/api/certificates/issue",{method:"POST",body:JSON.stringify({courseId:state.current.id})});
     await downloadCertificatePdf(result.certificate);
+    await refreshProgress();
     toast("Verified certificate downloaded.");
   }catch(e){toast(e.message);}
 }
