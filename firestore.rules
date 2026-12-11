@@ -1,22 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/progress/{itemId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == "mekumhb@gmail.com";
     }
-    match /certificates/{certificateId} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.certificateId == certificateId
-        && request.resource.data.title is string
-        && request.resource.data.studentName is string;
-      allow update: if request.auth != null
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.certificateId == certificateId;
-      allow delete: if request.auth != null
-        && resource.data.uid == request.auth.uid;
+    match /users/{uid} {
+      allow create: if isOwner(uid) && request.resource.data.uid == uid && request.resource.data.role == "student";
+      allow read: if isOwner(uid) || isAdmin();
+      allow update: if isOwner(uid) && request.resource.data.uid == uid && request.resource.data.role == resource.data.role;
+      allow delete: if isAdmin();
+      match /progress/{itemId} { allow read: if isOwner(uid) || isAdmin(); allow write: if false; }
+      match /quizPasses/{courseId} { allow read, write: if false; }
     }
+    match /learningSessions/{sessionId} { allow read, write: if false; }
+    match /courses/{courseId} { allow read: if true; allow write: if isAdmin(); }
+    match /quizzes/{courseId} { allow read, write: if false; }
+    match /quizAttempts/{attemptId} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if false; }
+    match /certificates/{certificateId} { allow read: if true; allow write: if false; }
   }
 }
