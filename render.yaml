@@ -1,6 +1,7 @@
 services:
   - type: web
     name: learnhub-api
+    branch: feature/learnhub-production-upgrade
     runtime: python
     plan: free
     autoDeploy: false
