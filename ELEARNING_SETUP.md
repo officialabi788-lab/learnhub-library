@@ -1,6 +1,6 @@
 # LearnHub — E-learning, E-book Library and Certificates
 
-This repository contains the student-facing GitHub Pages website and the trusted LearnHub API. The Telegram upload handler is integrated into the existing private `officialabi788-lab/telegram-ai-responder` bot so a second Telegram poller is not required.
+This repository contains the student-facing GitHub Pages website and the trusted LearnHub API. The Telegram upload handler is integrated into the existing private `officialabi788-lab/telegram-ai-responder` bot through [PR #3](https://github.com/officialabi788-lab/telegram-ai-responder/pull/3), so a second Telegram poller is not required.
 
 ## 1. Deploy the LearnHub API on Render
 
