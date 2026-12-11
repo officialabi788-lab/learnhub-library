@@ -63,6 +63,15 @@ def too_large(_):
 def api_error(message, status):
     return jsonify(error=message), status
 
+def json_safe(value):
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_safe(item) for item in value]
+    return value
+
 def require_user(fn):
     @wraps(fn)
     def wrapped(*args, **kwargs):
@@ -113,7 +122,7 @@ def health():
 @require_user
 def list_progress():
     docs = db.collection("users").document(user_id()).collection("progress").stream()
-    return jsonify(items=[doc.to_dict() | {"itemId": doc.id} for doc in docs])
+    return jsonify(items=[json_safe(doc.to_dict() | {"itemId": doc.id}) for doc in docs])
 
 @app.post("/api/progress/start")
 @require_user
@@ -278,6 +287,7 @@ def submit_quiz(course_id):
             "score": score,
             "passedAt": utcnow(),
         }, merge=True)
+        progress_ref(user_id(), course_id).set({"passed": True, "score": score, "updatedAt": utcnow()}, merge=True)
     return jsonify(score=score, correct=correct, total=len(questions), passed=passed, attemptId=attempt_id)
 
 @app.post("/api/certificates/issue")
@@ -309,6 +319,7 @@ def issue_certificate():
         "issuer": "LearnHub",
     }
     db.collection("certificates").document(certificate_id).set(record)
+    progress_ref(user_id(), course_id).set({"certificateId": certificate_id, "updatedAt": utcnow()}, merge=True)
     return jsonify(certificate={
         **record,
         "completedAt": record["completedAt"].isoformat(),
@@ -348,7 +359,7 @@ def admin_students():
             "uid": doc.id,
             "fullName": (doc.to_dict() or {}).get("fullName", ""),
             "email": (doc.to_dict() or {}).get("email", ""),
-            "createdAt": (doc.to_dict() or {}).get("createdAt", ""),
+            "createdAt": json_safe((doc.to_dict() or {}).get("createdAt", "")),
         }
         for doc in users
     ])
