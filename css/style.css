@@ -10,3 +10,48 @@
 .admin-panel{margin:24px max(8vw,24px);padding:26px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .message.error{color:#b42318}
 @media(max-width:600px){.course-player iframe{min-height:360px}.viewer-body{padding:14px}.viewer-head,.viewer-foot{padding:14px}}
+
+
+/* LearnHub dashboard, assessment and administration */
+.dashboard-section{padding:58px max(8vw,24px);background:#f0f3fa;border-bottom:1px solid var(--line)}
+.dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:25px 0}
+.dashboard-stats article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px}
+.dashboard-stats article span{display:block;color:#718096;font-size:11px}
+.dashboard-stats article strong{display:block;color:var(--navy);font:800 28px Manrope;margin-top:8px}
+.subheading{font:700 18px Manrope;margin:30px 0 14px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dashboard-card{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px}
+.dashboard-card h3{font:700 14px Manrope;margin:7px 0}
+.dashboard-card p{font-size:11px;color:#718096;margin:9px 0 0}
+.admin-panel{margin:28px max(8vw,24px);padding:30px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.admin-label{background:#edf1ff;color:#3159d9;border-radius:20px;padding:8px 13px;font-size:10px;font-weight:800;letter-spacing:1px}
+.admin-stats{margin:22px 0}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.admin-card{padding:22px;border:1px solid var(--line);border-radius:12px;background:#fbfcff;min-width:0}
+.admin-card h3{font:700 16px Manrope;margin:0 0 9px}
+.admin-card p{font-size:12px;line-height:1.6;color:#718096}
+.admin-card label{display:block;margin:14px 0;font-size:11px;font-weight:700;color:#536079}
+.admin-card input,.admin-card select,.admin-card textarea{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:8px;padding:11px;font:12px 'DM Sans';background:#fff;color:#17233d}
+.admin-card textarea{font-family:ui-monospace,monospace;line-height:1.5;resize:vertical}
+.table-wrap{overflow:auto}
+.admin-card table{width:100%;border-collapse:collapse;font-size:11px;text-align:left}
+.admin-card th,.admin-card td{padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.admin-card th{color:#65718a}
+.admin-upload-note{margin-top:24px;padding:15px;background:#f0f3fa;border-radius:9px}
+.admin-upload-note p{margin-bottom:0}
+.quiz-card{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:13px;background:#f8faff}
+.quiz-heading{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.quiz-heading h3{font:700 19px Manrope;margin:8px 0}
+.quiz-heading p{font-size:12px;color:#718096}
+.quiz-question{border:0;border-top:1px solid #e2e7f0;padding:16px 0;margin:0}
+.quiz-question legend{font:700 13px Manrope;padding:0 0 10px;max-width:100%}
+.quiz-option{display:flex;align-items:center;gap:9px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12px;cursor:pointer}
+.quiz-option input{accent-color:#3159d9}
+.verification-panel{margin:35px max(8vw,24px);padding:28px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.verification-valid{border-left:4px solid #21845b;padding:15px 18px;background:#f1faf5;border-radius:8px}
+.verification-valid>strong{color:#176c49}
+.verification-valid dl{display:grid;grid-template-columns:150px 1fr;gap:9px;font-size:12px}
+.verification-valid dt{color:#718096}.verification-valid dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.verification-invalid{padding:15px;background:#fff2f0;color:#b42318;border-radius:8px}
+@media(max-width:760px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.admin-grid{grid-template-columns:1fr}.admin-panel{margin:20px 16px;padding:18px}.dashboard-section{padding:42px 18px}.verification-panel{margin:20px 16px;padding:18px}}
+@media(max-width:480px){.dashboard-card{align-items:flex-start;flex-direction:column}.verification-valid dl{grid-template-columns:1fr;gap:4px}.verification-valid dd{margin-bottom:9px}}
