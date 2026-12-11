@@ -7,10 +7,10 @@ import urllib.request
 import urllib.parse
 import urllib.error
 
-BOT_TOKEN = "9241931753:AAGn_sXgsGaB-dinvrk7icpG80JS0F4vwmw".strip()
-ADMIN_ID = int("7002384441".strip())
-GITHUB_TOKEN = os.environ["GITHUB_TOKEN"].strip()
-REPO = os.environ["GITHUB_REPOSITORY"].strip()
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+ADMIN_ID = int(os.getenv("ADMIN_TELEGRAM_ID", "0") or "0")
+GITHUB_TOKEN = (os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN", "")).strip()
+REPO = os.getenv("GITHUB_REPOSITORY", "").strip()
 
 TG_HOST = "api." + "telegram.org"
 GH_API_HOST = "api." + "github.com"
@@ -101,6 +101,14 @@ def sanitize_filename(name):
 
 
 def main():
+    missing = [name for name, value in {
+        "BOT_TOKEN": BOT_TOKEN,
+        "ADMIN_TELEGRAM_ID": str(ADMIN_ID) if ADMIN_ID > 0 else "",
+        "GH_TOKEN": GITHUB_TOKEN,
+        "GITHUB_REPOSITORY": REPO,
+    }.items() if not value]
+    if missing:
+        raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
     offset_data = load_json(OFFSET_FILE, {"last_update_id": 0})
     last_id = offset_data.get("last_update_id", 0)
 
