@@ -9,43 +9,17 @@ service cloud.firestore {
         && request.auth.token.email == "mekumhb@gmail.com";
     }
     match /users/{uid} {
-      allow create: if isOwner(uid)
-        && request.resource.data.uid == uid
-        && request.resource.data.role == "student";
+      allow create: if isOwner(uid) && request.resource.data.uid == uid && request.resource.data.role == "student";
       allow read: if isOwner(uid) || isAdmin();
-      allow update: if isOwner(uid)
-        && request.resource.data.uid == uid
-        && request.resource.data.role == resource.data.role;
+      allow update: if isOwner(uid) && request.resource.data.uid == uid && request.resource.data.role == resource.data.role;
       allow delete: if isAdmin();
-      match /progress/{itemId} {
-        allow read, create, update: if isOwner(uid);
-        allow delete: if isOwner(uid) || isAdmin();
-      }
+      match /progress/{itemId} { allow read: if isOwner(uid) || isAdmin(); allow write: if false; }
+      match /quizPasses/{courseId} { allow read, write: if false; }
     }
-    match /courses/{courseId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-    match /quizzes/{courseId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
-    }
-    match /quizAttempts/{attemptId} {
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.courseId is string
-        && request.resource.data.score is int;
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
-    }
-    match /certificates/{certificateId} {
-      allow read: if true;
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.certificateId == certificateId
-        && request.resource.data.studentName is string
-        && request.resource.data.title is string;
-      allow update, delete: if isAdmin();
-    }
+    match /learningSessions/{sessionId} { allow read, write: if false; }
+    match /courses/{courseId} { allow read: if true; allow write: if isAdmin(); }
+    match /quizzes/{courseId} { allow read, write: if false; }
+    match /quizAttempts/{attemptId} { allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid); allow write: if false; }
+    match /certificates/{certificateId} { allow read: if true; allow write: if false; }
   }
 }
