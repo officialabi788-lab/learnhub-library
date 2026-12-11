@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -11,6 +12,7 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_ID = int(os.getenv("ADMIN_TELEGRAM_ID", "0") or "0")
 GITHUB_TOKEN = (os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN", "")).strip()
 REPO = os.getenv("GITHUB_REPOSITORY", "").strip()
+BRANCH = os.getenv("GITHUB_BRANCH", "feature/learnhub-production-upgrade").strip()
 
 TG_HOST = "api." + "telegram.org"
 GH_API_HOST = "api." + "github.com"
@@ -100,6 +102,30 @@ def sanitize_filename(name):
     return re.sub(r"[^a-zA-Z0-9._-]", "_", name)
 
 
+def load_remote_library():
+    url = f"{GH_API}/contents/data/library.json?ref={urllib.parse.quote(BRANCH)}"
+    response = gh_request(url)
+    raw = base64.b64decode(response["content"]).decode("utf-8")
+    payload = json.loads(raw)
+    return payload, response["sha"]
+
+
+def publish_library(payload, sha):
+    encoded = base64.b64encode(
+        (json.dumps(payload, indent=2, ensure_ascii=False) + "\\n").encode("utf-8")
+    ).decode("ascii")
+    gh_request(
+        f"{GH_API}/contents/data/library.json",
+        method="PUT",
+        data={
+            "message": "Update LearnHub library from Telegram upload",
+            "content": encoded,
+            "sha": sha,
+            "branch": BRANCH,
+        },
+    )
+
+
 def main():
     missing = [name for name, value in {
         "BOT_TOKEN": BOT_TOKEN,
@@ -117,7 +143,7 @@ def main():
         print("No new Telegram updates.")
         return
 
-    library = load_json(LIBRARY_FILE, [])
+    library, library_sha = load_remote_library()
     if isinstance(library, dict) and "items" in library:
         items_list = library["items"]
     else:
@@ -169,6 +195,10 @@ def main():
         description = parts[2] if len(parts) > 2 and parts[2] else f"Uploaded via Telegram on {datetime.now(timezone.utc).strftime('%Y-%m-%d')}"
 
         file_info = tg_request("getFile", {"file_id": file_id})["result"]
+        if int(file_info.get("file_size", 0)) > 20 * 1024 * 1024:
+            if chat_id:
+                tg_request("sendMessage", {"chat_id": chat_id, "text": "This file exceeds Telegram Bot API's 20 MB download limit. Please upload a smaller file."})
+            continue
         file_path = file_info["file_path"]
         download_url = f"{TG_FILE_API}/{file_path}"
 
@@ -207,8 +237,9 @@ def main():
             )
 
     save_json(OFFSET_FILE, {"last_update_id": max_update_id})
-    save_json(LIBRARY_FILE, library)
-    print(f"Processed up to update_id {max_update_id}.")
+    if max_update_id > last_id:
+        publish_library(library, library_sha)
+    print(f"Processed up to update_id {max_update_id} on branch {BRANCH}.")
 
 
 if __name__ == "__main__":
