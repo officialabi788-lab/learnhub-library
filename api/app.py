@@ -304,6 +304,16 @@ def issue_certificate():
         return api_error("Complete the learning material first.", 403)
     if not passed.exists or int(passed.to_dict().get("score", 0)) < 70:
         return api_error("Pass the final assessment with at least 70% to earn this certificate.", 403)
+    existing_id = progress.to_dict().get("certificateId")
+    if existing_id:
+        existing = db.collection("certificates").document(existing_id).get()
+        if existing.exists:
+            existing_record = existing.to_dict()
+            return jsonify(certificate={
+                **existing_record,
+                "completedAt": existing_record["completedAt"].isoformat(),
+                "verificationUrl": os.getenv("PUBLIC_SITE_URL", "https://officialabi788-lab.github.io/learnhub-library/") + "?verify=" + existing_id,
+            })
     certificate_id = "LH-" + uuid.uuid4().hex[:16].upper()
     profile = db.collection("users").document(user_id()).get()
     profile_data = profile.to_dict() if profile.exists else {}
@@ -368,7 +378,7 @@ def admin_students():
 @require_admin
 def admin_get_quiz(course_id):
     snap = quiz_ref(course_id).get()
-    return jsonify(quiz=snap.to_dict() if snap.exists else None)
+    return jsonify(quiz=json_safe(snap.to_dict()) if snap.exists else None)
 
 @app.post("/api/admin/quizzes")
 @require_admin
