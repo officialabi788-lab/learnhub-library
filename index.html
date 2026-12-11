@@ -27,7 +27,7 @@
       <div class="hero-art" aria-hidden="true"><div class="art-circle"></div><div class="book book-back"></div><div class="book book-front"><span>KNOWLEDGE</span><b>opens<br>doors.</b><small>LEARNHUB • LIBRARY</small></div><div class="art-orbit">✦</div></div>
     </section>
     <section class="auth-panel" id="auth-panel">
-      <div><span class="eyebrow">STUDENT ACCOUNT</span><h2>Save your learning progress</h2><p>Create an account or sign in to continue where you left off and unlock certificates.</p></div>
+      <div><span class="eyebrow">STUDENT ACCOUNT</span><h2>Welcome, <span id="welcome-name">learner</span></h2><h2>Save your learning progress</h2><p>Create an account or sign in to continue where you left off and unlock certificates.</p></div>
       <form id="auth-form" class="auth-form">
         <label id="name-wrap" class="hidden">Your name<input id="display-name" autocomplete="name" placeholder="Full name"></label>
         <label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
@@ -37,11 +37,12 @@
       </form>
     </section>
     <section id="library" class="library-section">
-      <div class="section-heading"><div><span class="eyebrow">THE LEARNING LIBRARY</span><h2>Find your next lesson</h2><p>Explore video courses and digital books selected for your growth.</p></div><span id="library-count" class="count-pill">0 resources</span></div>
+      <div class="section-heading"><div><span class="eyebrow">THE LEARNING LIBRARY</span><h2>Find your next lesson</h2><p>Explore video courses and digital books selected for your growth.</p></div><span id="library-count" class="count-pill">0 resources</span><span id="library-status" class="message" aria-live="polite"></span></div>
       <div class="filters"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search title, category or description"></label><div class="filter-buttons"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="video">Videos</button><button class="filter" data-filter="ebook">E-Books</button></div></div>
       <div id="category-list" class="category-list"></div>
       <div id="library-grid" class="library-grid"><div class="empty-state">Loading learning resources…</div></div>
     </section>
+    <section id="admin-panel" class="admin-panel hidden"><span class="eyebrow">ADMINISTRATOR</span><h2>Content management</h2><p>Use the authorized Telegram bot upload workflow to publish MP4 videos and PDF books. Course assessments require administrator-managed quiz content and secure grading.</p></section>
     <section id="how" class="how-section"><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2>Learn. Complete. Celebrate.</h2><div class="steps"><article><span>01</span><h3>Choose a resource</h3><p>Find a video course or e-book that matches your interests.</p></article><article><span>02</span><h3>Learn at your pace</h3><p>Your progress is saved to your student account.</p></article><article><span>03</span><h3>Earn your certificate</h3><p>Complete the video or mark your book finished, then download your PDF certificate.</p></article></div></section>
   </main>
   <footer><a class="brand" href="./"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a><p>© <span id="year"></span> LearnHub. Keep learning.</p><a href="#library">Back to library ↑</a></footer>
