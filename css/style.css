@@ -189,3 +189,17 @@ body.dark .profile-actions>span{color:#c0cbe0}
   .continue-active>.btn{grid-column:1/-1;width:100%;min-height:46px}
 }
 @media(min-width:621px) and (max-width:900px){.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Runtime reliability: keep the bottom navigation icons consistently sized and stroked. */
+.mobile-nav .nav-item{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;min-height:54px;padding:7px 4px;border:0;background:transparent;color:var(--muted);font:700 11px/1.1 "DM Sans",sans-serif;text-decoration:none;overflow:hidden}
+.mobile-nav .nav-item svg{display:block!important;flex:0 0 23px;width:23px!important;height:23px!important;max-width:23px;max-height:23px;fill:none!important;stroke:currentColor!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mobile-nav .nav-item svg path,.mobile-nav .nav-item svg circle{fill:none!important;stroke:currentColor!important}
+.mobile-nav .nav-item span{display:block;font-size:11px;line-height:1.15;color:inherit}
+.mobile-nav .nav-item.active{color:var(--blue);background:color-mix(in srgb,var(--blue) 11%,transparent);border-radius:13px}
+.mobile-nav .nav-item:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.viewer-body iframe{display:block;width:100%;height:min(68vh,760px);min-height:360px;border:0;background:#fff}
+.viewer-fallback{font-size:13px;color:var(--muted);padding:10px 4px}
+.viewer-fallback a,.viewer-fallback-error a{color:var(--blue);font-weight:700}
+.viewer-fallback-error{padding:18px;border:1px solid var(--line);border-radius:12px;text-align:center}
+@media(max-width:620px){.mobile-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px) + var(--telegram-safe));}.viewer-body iframe{height:58vh;min-height:280px}}

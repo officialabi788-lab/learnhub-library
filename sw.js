@@ -1,4 +1,4 @@
-const CACHE_NAME = "learnhub-shell-v2";
+const CACHE_NAME = "learnhub-shell-v3";
 const SHELL = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/certificate.js", "./js/firebase-config.js", "./manifest.json", "./assets/icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
