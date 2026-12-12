@@ -55,7 +55,17 @@ def send_message(msg, text):
     params = {"chat_id": chat_id, "text": text}
     if msg.get("business_connection_id"):
         params["business_connection_id"] = msg["business_connection_id"]
-    tg_request("sendMessage", params)
+    last_error = None
+    for attempt in range(4):
+        try:
+            tg_request("sendMessage", params)
+            return
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last_error = exc
+            wait_seconds = 2 ** attempt
+            print(f"Telegram sendMessage network error (attempt {attempt + 1}/4): {exc}. Retrying in {wait_seconds}s.")
+            time.sleep(wait_seconds)
+    raise RuntimeError(f"Could not deliver Telegram reply after 4 attempts: {last_error}") from last_error
 
 
 def handle_text_message(msg, sender_id):
