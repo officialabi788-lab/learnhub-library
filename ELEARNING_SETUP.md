@@ -14,7 +14,7 @@ The deployment workflow validates the configuration, checks JavaScript syntax an
 1. Enable **Authentication → Email/Password**.
 2. Create a Firestore database.
 3. Add the GitHub Pages hostname to Authentication → Settings → Authorized domains.
-4. Publish the repository's `firestore.rules` in Firestore → Rules.
+4. After merging a release that changes `firestore.rules`, open Firestore → Rules, replace the rules with the exact contents of this repository file, and click **Publish**. GitHub Pages deployment does not publish Firestore rules automatically.
 
 The Firebase web configuration is public client configuration. Never put a Firebase service-account private key or GitHub personal access token in website files.
 
@@ -43,10 +43,16 @@ The sender must match `ADMIN_TELEGRAM_ID`. The worker uploads supported media to
 - When Firebase is configured and the student is signed in, progress synchronizes to `users/{uid}/progress/{itemId}`.
 - Video completion unlocks at 95% playback or when playback ends.
 - E-book completion unlocks when the student marks it finished.
-- Certificates are downloadable PDF files with a unique Firestore verification record.
+- Certificates are downloadable PDF files with a unique Firestore verification record. The rules allow certificate creation only for the signed-in user when that user's progress document is marked completed; issued records cannot be edited or deleted by clients.
+- Completion is still client-reported (video playback tracking or the learner's e-book finish action). This is suitable for a learning-library completion certificate, not a tamper-proof or proctored qualification.
 
 Certificates are browser-issued completion records, not proctored or tamper-proof qualifications. A secure credential requires server-side validation of completion.
 
 ## Telegram Mini App
 
 Set the bot's Mini App URL to the deployed GitHub Pages URL. The app uses Telegram's supported WebApp SDK for ready/expand, theme colors and safe-area layout. The client does not trust `initDataUnsafe` as authentication; Firebase sign-in remains the account identity. Server-side Telegram initData validation is required before using Telegram identity for privileged actions.
+
+
+## After a frontend update
+
+The service worker cache is versioned with each cache-breaking release. If Telegram continues showing an older screen after deployment, close the Mini App fully and reopen it from the bot so the updated app shell and Firebase configuration are loaded.
