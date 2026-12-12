@@ -107,10 +107,28 @@ def main():
     validate_config()
     offset_data = load_json(OFFSET_FILE, {"last_update_id": 0})
     last_id = int(offset_data.get("last_update_id", 0))
-    updates = tg_request("getUpdates", {"offset": last_id + 1, "timeout": 5}).get("result", [])
+    try:
+        updates = tg_request("getUpdates", {
+            "offset": last_id + 1, "timeout": 5,
+            "allowed_updates": json.dumps(["message", "channel_post", "business_message"])
+        }).get("result", [])
+    except urllib.error.HTTPError as exc:
+        if exc.code == 409:
+            raise RuntimeError(
+                "Telegram polling conflict (409): another service is using getUpdates "
+                "for this bot token. Stop the other poller or use only one polling service."
+            ) from exc
+        if exc.code == 401:
+            raise RuntimeError(
+                "Telegram rejected the bot token (401). Replace TELEGRAM_BOT_TOKEN "
+                "in GitHub Actions secrets with the current BotFather token."
+            ) from exc
+        raise
     if not updates:
-        print("No new Telegram updates.")
+        print(f"No new Telegram updates. Last acknowledged update_id: {last_id}.")
         return
+
+    print(f"Received {len(updates)} Telegram update(s) after update_id {last_id}.")
 
     library = load_json(LIBRARY_FILE, {"version": 1, "updatedAt": None, "items": []})
     if isinstance(library, list):
@@ -122,28 +140,53 @@ def main():
     for update in updates:
         update_id = int(update["update_id"])
         max_update_id = max(max_update_id, update_id)
-        msg = update.get("message") or update.get("channel_post")
-        if not msg or str(msg.get("from", {}).get("id", "")) != ADMIN_ID:
+        msg = update.get("message") or update.get("business_message") or update.get("channel_post")
+        if not msg:
+            print(f"Update {update_id}: no supported message payload; acknowledging.")
             continue
+        sender_id = str(msg.get("from", {}).get("id", ""))
+        if sender_id != ADMIN_ID:
+            print(f"Update {update_id}: ignored non-admin sender.")
+            continue
+
         media = msg.get("video") or msg.get("document")
         if not media:
+            if msg.get("text") or msg.get("caption"):
+                print(f"Update {update_id}: admin text received, not a media upload.")
             continue
-        file_name = media.get("file_name") or f"learnhub_{update_id}"
+
         mime = media.get("mime_type", "")
-        ext = os.path.splitext(file_name)[1].lower()
-        if "video" in msg:
+        if "video" in msg or mime.startswith("video/"):
             media_type = "video"
-        elif mime.startswith("video/") or ext in {".mp4", ".mov", ".webm"}:
-            media_type = "video"
-        elif mime == "application/pdf" or ext == ".pdf":
+            extension = os.path.splitext(media.get("file_name", ""))[1].lower() or ".mp4"
+            upload_mime = mime if mime.startswith("video/") else "video/mp4"
+        elif mime == "application/pdf" or os.path.splitext(media.get("file_name", ""))[1].lower() == ".pdf":
             media_type = "ebook"
+            extension = ".pdf"
+            upload_mime = "application/pdf"
         else:
-            print(f"Skipping unsupported upload: {file_name}")
+            file_name = media.get("file_name") or f"learnhub_{update_id}"
+            feedback = f"LearnHub cannot publish this file type: {file_name}. Send an MP4 video or PDF document."
+            print(f"Update {update_id}: {feedback}")
+            if msg.get("chat", {}).get("id"):
+                tg_request("sendMessage", {"chat_id": msg["chat"]["id"], "text": feedback})
             continue
+
+        file_name = media.get("file_name") or f"learnhub_{update_id}{extension}"
+        if not os.path.splitext(file_name)[1]:
+            file_name += extension
         caption = (msg.get("caption") or "").strip()
-        parts = [part.strip() for part in caption.split("|")]
-        if len(parts) < 3 or not all(parts[:3]):
-            print(f"Skipping update {update_id}: caption must be Title | Category | Description")
+        parts = [part.strip() for part in caption.split("|", 2)]
+        if len(parts) != 3 or not all(parts):
+            feedback = (
+                "Your file reached LearnHub, but it was not published. "
+                "Please resend it with this caption format:
+"
+                "Course title | Category | Description"
+            )
+            print(f"Update {update_id}: invalid/missing caption; upload not published.")
+            if msg.get("chat", {}).get("id"):
+                tg_request("sendMessage", {"chat_id": msg["chat"]["id"], "text": feedback})
             continue
         file_info = tg_request("getFile", {"file_id": media["file_id"]})["result"]
         payload = download_bytes(f"{TG_FILE_API}/{file_info['file_path']}", file_info.get("file_size"))
@@ -151,7 +194,7 @@ def main():
             release = get_or_create_release()
         upload_name = f"{update_id}_{safe_filename(file_name)}"
         upload_url = release["upload_url"].split("{")[0] + "?name=" + urllib.parse.quote(upload_name)
-        asset = gh_request(upload_url, method="POST", data=payload, content_type="application/octet-stream")
+        asset = gh_request(upload_url, method="POST", data=payload, content_type=upload_mime)
         items = [entry for entry in items if entry.get("id") != f"tg-{update_id}"]
         items.insert(0, {
             "id": f"tg-{update_id}", "title": parts[0], "category": parts[1],
@@ -160,13 +203,14 @@ def main():
         })
         chat_id = msg.get("chat", {}).get("id")
         if chat_id:
-            tg_request("sendMessage", {"chat_id": chat_id, "text": f"Published to LearnHub!\nTitle: {parts[0]}\nCategory: {parts[1]}"})
+            tg_request("sendMessage", {"chat_id": chat_id, "text": f"Published to LearnHub!\nTitle: {parts[0]}\nCategory: {parts[1]}\nIt will appear on the website after the next deployment."})
+        print(f"Published update {update_id}: {parts[0]} ({media_type}, {len(payload)} bytes).")
 
     library["items"] = items
     library["updatedAt"] = datetime.now(timezone.utc).isoformat()
     save_json(LIBRARY_FILE, library)
     save_json(OFFSET_FILE, {"last_update_id": max_update_id})
-    print(f"Processed Telegram updates through update_id {max_update_id}.")
+    print(f"Processed {len(updates)} update(s) through update_id {max_update_id}; library now has {len(items)} item(s).")
 
 
 if __name__ == "__main__":
