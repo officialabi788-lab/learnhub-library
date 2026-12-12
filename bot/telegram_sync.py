@@ -46,6 +46,44 @@ def tg_request(method, params=None):
     return data
 
 
+def send_message(msg, text):
+    """Send a reply, including the required Business connection identifier."""
+    chat_id = msg.get("chat", {}).get("id")
+    if not chat_id:
+        print("Cannot reply: update has no chat ID.")
+        return
+    params = {"chat_id": chat_id, "text": text}
+    if msg.get("business_connection_id"):
+        params["business_connection_id"] = msg["business_connection_id"]
+    tg_request("sendMessage", params)
+
+
+def handle_text_message(msg, sender_id):
+    incoming = (msg.get("text") or "").strip()
+    command = incoming.split(maxsplit=1)[0].split("@", 1)[0].lower() if incoming else ""
+    if command in ("/start", "/help"):
+        reply = (
+            "Welcome to LearnHub Library! 📚\\n\\n"
+            "I publish learning videos and PDF books to the LearnHub website.\\n"
+            "To submit content, send an MP4 video or PDF with this caption format:\\n"
+            "Title | Category | Description\\n\\n"
+            "Example:\\n"
+            "Digital Marketing Basics | Business | Introduction to digital marketing"
+        )
+    elif sender_id == ADMIN_ID:
+        reply = (
+            "I received your message. To publish a resource, attach an MP4 video or PDF "
+            "and include: Title | Category | Description. Text messages are not published."
+        )
+    else:
+        reply = (
+            "Hello! Welcome to LearnHub Library. 📚 "
+            "This bot publishes learning videos and PDF books. "
+            "Please contact the LearnHub administrator to submit content."
+        )
+    send_message(msg, reply)
+
+
 def download_bytes(url, expected_size=None):
     if expected_size and expected_size > MAX_TELEGRAM_DOWNLOAD:
         raise ValueError("Telegram Bot API download limit is 20 MB for this bot.")
@@ -145,14 +183,21 @@ def main():
             print(f"Update {update_id}: no supported message payload; acknowledging.")
             continue
         sender_id = str(msg.get("from", {}).get("id", ""))
-        if sender_id != ADMIN_ID:
-            print(f"Update {update_id}: ignored non-admin sender.")
+        media = msg.get("video") or msg.get("document")
+
+        if not media:
+            if msg.get("text"):
+                print(f"Update {update_id}: replying to text message from {sender_id or 'unknown sender'}.")
+                handle_text_message(msg, sender_id)
+            elif msg.get("caption"):
+                send_message(msg, "I received your message. Attach an MP4 video or PDF document to publish it.")
+            else:
+                print(f"Update {update_id}: message has no text or supported media.")
             continue
 
-        media = msg.get("video") or msg.get("document")
-        if not media:
-            if msg.get("text") or msg.get("caption"):
-                print(f"Update {update_id}: admin text received, not a media upload.")
+        if sender_id != ADMIN_ID:
+            print(f"Update {update_id}: media upload rejected; sender is not the configured admin.")
+            send_message(msg, "Thanks for contacting LearnHub. Only the configured administrator can publish videos and PDF books.")
             continue
 
         mime = media.get("mime_type", "")
@@ -168,8 +213,7 @@ def main():
             file_name = media.get("file_name") or f"learnhub_{update_id}"
             feedback = f"LearnHub cannot publish this file type: {file_name}. Send an MP4 video or PDF document."
             print(f"Update {update_id}: {feedback}")
-            if msg.get("chat", {}).get("id"):
-                tg_request("sendMessage", {"chat_id": msg["chat"]["id"], "text": feedback})
+            send_message(msg, feedback)
             continue
 
         file_name = media.get("file_name") or f"learnhub_{update_id}{extension}"
@@ -200,9 +244,7 @@ def main():
             "description": parts[2], "type": media_type, "url": asset["browser_download_url"],
             "createdAt": datetime.now(timezone.utc).isoformat()
         })
-        chat_id = msg.get("chat", {}).get("id")
-        if chat_id:
-            tg_request("sendMessage", {"chat_id": chat_id, "text": f"Published to LearnHub!\nTitle: {parts[0]}\nCategory: {parts[1]}\nIt will appear on the website after the next deployment."})
+        send_message(msg, f"Published to LearnHub!\nTitle: {parts[0]}\nCategory: {parts[1]}\nIt will appear on the website after the next deployment.")
         print(f"Published update {update_id}: {parts[0]} ({media_type}, {len(payload)} bytes).")
 
     library["items"] = items
