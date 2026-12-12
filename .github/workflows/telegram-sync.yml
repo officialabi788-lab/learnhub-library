@@ -7,7 +7,10 @@ on:
 
 permissions:
   contents: write
-  actions: write
+
+concurrency:
+  group: telegram-media-sync
+  cancel-in-progress: false
 
 jobs:
   sync-telegram:
@@ -15,33 +18,24 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Sync Telegram uploads to library
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ADMIN_TELEGRAM_ID: ${{ secrets.ADMIN_TELEGRAM_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_BRANCH: main
         run: python bot/telegram_sync.py
-
       - name: Commit updated library
-        id: commit
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add -A data/
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/library.json data/telegram_offset.json
           if ! git diff --cached --quiet; then
             git commit -m "Sync new content from Telegram bot"
             git push
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Trigger website deployment
-        if: steps.commit.outputs.pushed == 'true'
-        run: gh workflow run elearning-library.yml
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

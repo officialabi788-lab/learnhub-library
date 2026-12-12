@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -15,7 +17,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate source and data
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s css/style.css
+          test -s js/app.js
+          test -s js/certificate.js
+          test -s sw.js
+          python -m json.tool data/library.json >/dev/null
+          python -m json.tool manifest.json >/dev/null
+          python -m py_compile bot/telegram_sync.py
+          node --input-type=module --check < js/app.js
+          node --input-type=module --check < js/certificate.js
+          node --input-type=module --check < js/firebase-config.js
+          node --check sw.js
+
   check-config:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.check.outputs.ready }}
@@ -32,8 +60,8 @@ jobs:
           fi
 
   deploy-pages:
-    needs: check-config
-    if: needs.check-config.outputs.ready == 'true'
+    needs: [validate, check-config]
+    if: github.event_name != 'pull_request' && needs.check-config.outputs.ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -56,20 +84,10 @@ jobs:
           missing = [key for key in required if not config.get(key)]
           if missing:
               raise SystemExit("FIREBASE_CONFIG is missing: " + ", ".join(missing))
-          with open("js/firebase-config.js", "w", encoding="utf-8") as f:
-              f.write("// Generated during deployment.\\n")
-              f.write("export const firebaseConfig = " + json.dumps(config, separators=(",", ":")) + ";\\n")
+          with open("js/firebase-config.js", "w", encoding="utf-8") as handle:
+              handle.write("// Generated during deployment." + chr(10))
+              handle.write("export const firebaseConfig = " + json.dumps(config, separators=(",", ":")) + ";" + chr(10))
           PY
-      - name: Validate application
-        run: |
-          test -s index.html
-          test -s css/style.css
-          test -s js/app.js
-          test -s js/certificate.js
-          python -m json.tool data/library.json >/dev/null
-          node --input-type=module --check < js/app.js
-          node --input-type=module --check < js/certificate.js
-          node --input-type=module --check < js/firebase-config.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
