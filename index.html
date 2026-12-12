@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111b34">
-  <meta name="description" content="Learn, read and grow with LearnHub. Explore video lessons and e-books, track your progress and earn certificates.">
+  <meta name="theme-color" content="#f4f7fc">
+  <meta name="description" content="Learn, read and grow with LearnHub. Explore lessons, track your progress and earn certificates.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,66 +12,73 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <title>LearnHub — Learn. Read. Grow.</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="LearnHub home"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a>
-      <nav class="desktop-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#library">Explore</a><a href="#my-learning">My learning</a></nav>
-      <div class="top-actions"><button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme" title="Toggle theme">◐</button><button id="profile-open" class="profile-avatar" aria-label="Open profile">S</button></div>
-    </header>
-
-    <main>
-      <section id="home" class="welcome-section">
-        <div class="welcome-copy">
-          <div class="eyebrow"><span class="live-dot"></span> YOUR LEARNING SPACE</div>
-          <h1>Small steps.<br><span>Big possibilities.</span></h1>
-          <p>Build skills, explore new ideas and make progress every day. Your next chapter starts here.</p>
-          <a class="btn btn-primary" href="#library">Explore learning <span>→</span></a>
-          <div class="welcome-metrics">
-            <div><b id="metric-courses">0</b><small>Resources</small></div>
-            <div><b id="metric-completed">0</b><small>Completed</small></div>
-            <div><b id="metric-streak">0 <i>🔥</i></b><small>Day streak</small></div>
-          </div>
-        </div>
-        <div class="welcome-visual" aria-hidden="true">
-          <div class="visual-glow"></div><div class="floating-spark spark-one">✦</div><div class="floating-spark spark-two">✧</div>
-          <div class="visual-book"><div class="book-spine"></div><span>THE NEXT<br>CHAPTER</span><b>is yours.</b><small>LEARNHUB / 2026</small></div>
-          <div class="visual-note"><span>✦</span><div><b>Keep growing</b><small>One lesson at a time</small></div></div>
-        </div>
-      </section>
-
-      <section id="my-learning" class="continue-section">
-        <div class="section-title"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue learning</h2></div><a class="subtle-link" href="#library">View all resources →</a></div>
-        <div id="continue-card" class="continue-card"><div class="continue-empty"><span class="continue-icon">↗</span><div><b>Your learning journey starts here</b><p>Open a resource from the library and your progress will appear here.</p></div><a href="#library" class="btn btn-light">Browse library</a></div></div>
-      </section>
-
-      <section id="library" class="library-section">
-        <div class="section-title"><div><span class="eyebrow">CURATED FOR YOUR GROWTH</span><h2>Explore the library</h2><p>Practical videos and thoughtful reads to help you move forward.</p></div><span id="library-count" class="count-pill">Loading…</span></div>
-        <div class="library-toolbar"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Search courses, topics and books" aria-label="Search library"><kbd>/</kbd></label><div class="filter-row" role="group" aria-label="Resource type"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="video">Videos</button><button class="filter" data-filter="ebook">E-books</button></div></div>
-        <div id="category-list" class="category-list"></div>
-        <div id="library-grid" class="library-grid"><div class="empty-state">Preparing your library…</div></div>
-      </section>
-
-      <section id="profile" class="profile-section">
-        <div class="profile-panel"><div class="profile-symbol">✦</div><div class="profile-copy"><span class="eyebrow">YOUR ACHIEVEMENTS</span><h2>Every finish line is a new beginning.</h2><p>Complete your learning resources to unlock certificates and celebrate how far you’ve come.</p></div><div class="profile-actions"><span id="user-label">Guest learner</span><button id="auth-open" class="btn btn-light">Sign in / Create account</button><button id="signout-btn" class="text-btn hidden">Sign out</button></div></div>
-      </section>
-    </main>
-
-    <nav class="mobile-nav" aria-label="Bottom navigation">
-      <a class="nav-item active" href="#home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-      <a class="nav-item" href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Explore</span></a>
-      <a class="nav-item" href="#my-learning"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Learning</span></a>
-      <button id="mobile-profile" class="nav-item" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.1-5 7-5s6.2 1.6 7 5"/></svg><span>Profile</span></button>
+<div class="app-shell">
+  <header class="topbar" id="top">
+    <a class="brand" href="#home" aria-label="LearnHub home"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#home" data-route="home">Home</a><a href="#explore" data-route="explore">Explore</a><a href="#learning" data-route="learning">My learning</a>
     </nav>
-    <footer><a class="brand" href="./"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a><p>© <span id="year"></span> LearnHub. Keep learning.</p><a href="#home">Back to top ↑</a></footer>
-  </div>
+    <div class="top-actions"><button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">◐</button><button id="profile-open" class="profile-avatar" aria-label="Open profile">G</button></div>
+  </header>
 
-  <dialog id="auth-dialog" class="dialog-card"><div class="dialog-head"><div><span class="eyebrow">STUDENT ACCOUNT</span><h2 id="auth-title">Welcome back</h2></div><button class="close-btn" data-close="auth-dialog" aria-label="Close">×</button></div><p class="dialog-intro">Sign in to sync your progress and keep your certificates safe.</p><form id="auth-form"><label id="name-wrap" class="hidden">Your name<input id="display-name" autocomplete="name" placeholder="Full name"></label><label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><button id="auth-submit" class="btn btn-primary full-width" type="submit">Sign in</button><button id="auth-toggle" class="text-btn full-width" type="button">Create an account</button><p id="auth-message" class="message" role="status"></p></form></dialog>
+  <main>
+    <section id="home" class="page-section">
+      <section class="continue-section home-continue" aria-labelledby="continue-heading">
+        <div class="section-title"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2 id="continue-heading">Continue learning</h2></div><a class="subtle-link" href="#learning">My learning →</a></div>
+        <div id="continue-card" class="continue-card"><div class="continue-empty"><span class="continue-icon">↗</span><div><b>Your learning journey starts here</b><p>Start a resource and your progress will appear here.</p></div><a href="#explore" class="btn btn-light">Explore courses</a></div></div>
+      </section>
+      <section class="welcome-section">
+        <div class="welcome-copy"><div class="eyebrow"><span class="live-dot"></span> YOUR LEARNING SPACE</div><h1>Small steps.<br><span>Big possibilities.</span></h1><p>Build skills, explore new ideas and make progress every day. Your next chapter starts here.</p><a class="btn btn-primary" href="#explore">Explore learning <span>→</span></a>
+          <div class="welcome-metrics"><div><b id="metric-courses">0</b><small>Resources</small></div><div><b id="metric-completed">0</b><small>Completed</small></div><div><b id="metric-streak">0 🔥</b><small>Day streak</small></div></div>
+        </div>
+        <div class="welcome-visual" aria-hidden="true"><div class="visual-glow"></div><div class="floating-spark spark-one">✦</div><div class="floating-spark spark-two">✧</div><div class="visual-book"><div class="book-spine"></div><span>THE NEXT<br>CHAPTER</span><b>is yours.</b><small>LEARNHUB / 2026</small></div><div class="visual-note"><span>✦</span><div><b>Keep growing</b><small>One lesson at a time</small></div></div></div>
+      </section>
+    </section>
 
-  <dialog id="viewer" class="viewer dialog-card"><div class="dialog-head"><div><span id="viewer-kind" class="eyebrow">LEARNING RESOURCE</span><h2 id="viewer-title">Resource title</h2></div><button id="viewer-close" class="close-btn" aria-label="Close">×</button></div><div id="viewer-body" class="viewer-body"></div><div class="viewer-foot"><p id="viewer-progress" class="message"></p><button id="finish-book" class="btn btn-primary hidden">Mark as finished</button><button id="certificate-btn" class="btn btn-primary hidden">Download certificate ↓</button></div></dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <section id="explore" class="library-section page-section">
+      <div class="section-title"><div><span class="eyebrow">CURATED FOR YOUR GROWTH</span><h2>Explore the library</h2><p>Practical videos and thoughtful reads to help you move forward.</p></div><span id="library-count" class="count-pill">Loading…</span></div>
+      <div class="library-toolbar"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Search courses, topics and books" aria-label="Search library"><kbd>/</kbd></label><div class="filter-row" role="group" aria-label="Resource type"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="video">Videos</button><button class="filter" data-filter="ebook">E-books</button></div></div>
+      <div id="category-list" class="category-list"></div><div id="library-grid" class="library-grid"><div class="empty-state">Preparing your library…</div></div>
+    </section>
+
+    <section id="learning" class="learning-section page-section">
+      <div class="section-title"><div><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2>My learning</h2><p>Pick up unfinished lessons or revisit completed resources.</p></div></div>
+      <div class="learning-summary" id="learning-summary"></div>
+      <h3 class="subsection-heading">In progress</h3><div id="in-progress-list" class="learning-list"></div>
+      <h3 class="subsection-heading">Completed</h3><div id="completed-list" class="learning-list"></div>
+    </section>
+
+    <section id="profile" class="profile-section page-section">
+      <div class="profile-panel"><div class="profile-symbol">✦</div><div class="profile-copy"><span class="eyebrow">YOUR LEARNHUB ACCOUNT</span><h2 id="profile-heading">Welcome, learner</h2><p id="profile-description">Your progress is saved on this device in Guest Mode. Sign in any time to sync across devices.</p></div><div class="profile-actions"><span id="user-label">Guest learner</span><button id="auth-open" class="btn btn-light">Sign in / Create account</button><button id="signout-btn" class="text-btn hidden">Sign out</button></div></div>
+      <div class="profile-menu">
+        <button class="profile-menu-item" data-profile-target="certificates"><span class="menu-icon">✧</span><span><b>My Certificates</b><small>View and download achievements</small></span><strong id="certificate-count">0</strong></button>
+        <button class="profile-menu-item" data-profile-target="learning"><span class="menu-icon">◷</span><span><b>In Progress</b><small>Continue your active learning</small></span><strong id="active-count">0</strong></button>
+        <button class="profile-menu-item" id="account-settings"><span class="menu-icon">⚙</span><span><b>Account Settings</b><small>Manage your sign-in and profile</small></span><span>→</span></button>
+      </div>
+      <div id="certificates" class="certificates-section"><div class="section-title"><div><span class="eyebrow">YOUR ACHIEVEMENTS</span><h2>My certificates</h2></div></div><div id="certificate-list" class="certificate-list"></div></div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Bottom navigation">
+    <a class="nav-item active" href="#home" data-route="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a class="nav-item" href="#explore" data-route="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Explore</span></a>
+    <a class="nav-item" href="#learning" data-route="learning"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Learning</span></a>
+    <a class="nav-item" href="#profile" data-route="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.1-5 7-5s6.2 1.6 7 5"/></svg><span>Profile</span></a>
+  </nav>
+  <footer><a class="brand" href="#home"><span class="brand-mark">L</span><span>LearnHub<small>LEARN • READ • GROW</small></span></a><p>© <span id="year"></span> LearnHub. Keep learning.</p><a href="#top">Back to top ↑</a></footer>
+</div>
+
+<dialog id="auth-dialog" class="dialog-card"><div class="dialog-head"><div><span class="eyebrow">STUDENT ACCOUNT</span><h2 id="auth-title">Welcome back</h2></div><button class="close-btn" data-close="auth-dialog" aria-label="Close">×</button></div><p class="dialog-intro">Sign in to sync your learning progress and certificates across devices.</p><form id="auth-form"><label id="name-wrap" class="hidden">Your name<input id="display-name" autocomplete="name" placeholder="Full name"></label><label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><button id="auth-submit" class="btn btn-primary full-width" type="submit">Sign in</button><button id="auth-toggle" class="text-btn full-width" type="button">Create an account</button><p id="auth-message" class="message" role="status"></p></form></dialog>
+
+<dialog id="viewer" class="viewer dialog-card"><div class="dialog-head"><div><span id="viewer-kind" class="eyebrow">LEARNING RESOURCE</span><h2 id="viewer-title">Resource title</h2></div><button id="viewer-close" class="close-btn" aria-label="Close">×</button></div><div id="viewer-body" class="viewer-body"></div><div class="viewer-foot"><p id="viewer-progress" class="message"></p><button id="finish-book" class="btn btn-primary hidden">Mark as finished</button><button id="certificate-btn" class="btn btn-primary hidden">View certificate ↓</button></div></dialog>
+
+<dialog id="certificate-dialog" class="certificate-dialog dialog-card"><div class="dialog-head"><div><span class="eyebrow">CONGRATULATIONS</span><h2>Your certificate is ready</h2></div><button class="close-btn" data-close="certificate-dialog" aria-label="Close">×</button></div><div id="certificate-preview" class="certificate-preview"></div><div class="certificate-actions"><button id="download-certificate" class="btn btn-primary">Download certificate ↓</button><button class="btn btn-light" data-close="certificate-dialog">Close</button></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
