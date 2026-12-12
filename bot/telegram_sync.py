@@ -158,7 +158,10 @@ def main():
     try:
         updates = tg_request("getUpdates", {
             "offset": last_id + 1, "timeout": 5,
-            "allowed_updates": json.dumps(["message", "channel_post", "business_message"])
+            "allowed_updates": json.dumps([
+                "message", "edited_message", "channel_post", "edited_channel_post",
+                "business_message", "edited_business_message"
+            ])
         }).get("result", [])
     except urllib.error.HTTPError as exc:
         if exc.code == 409:
@@ -188,7 +191,14 @@ def main():
     for update in updates:
         update_id = int(update["update_id"])
         max_update_id = max(max_update_id, update_id)
-        msg = update.get("message") or update.get("business_message") or update.get("channel_post")
+        msg = (
+            update.get("message")
+            or update.get("edited_message")
+            or update.get("business_message")
+            or update.get("edited_business_message")
+            or update.get("channel_post")
+            or update.get("edited_channel_post")
+        )
         if not msg:
             print(f"Update {update_id}: no supported message payload; acknowledging.")
             continue
