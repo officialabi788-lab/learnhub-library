@@ -1,57 +1,52 @@
-# LearnHub — E-Learning and E-Book Library
-
-This public repository hosts the student-facing LearnHub website and public learning media. The existing Telegram chatbot source remains in its separate private repository.
+# LearnHub — deployment and operations
 
 ## GitHub Pages
 
-1. In this repository, open Settings → Pages.
-2. Set Build and deployment → Source to **GitHub Actions**.
-3. Add the repository Actions secret named `FIREBASE_CONFIG` (JSON from Firebase Console → Project settings → Your apps → Web app).
-4. The included workflow deploys the site on pushes to `main` and manual runs.
+1. Open repository **Settings → Pages**.
+2. Choose **GitHub Actions** as the build and deployment source.
+3. In **Settings → Secrets and variables → Actions**, add the repository secret `FIREBASE_CONFIG`. Its value is the Firebase web-app configuration JSON from Firebase Console → Project settings → Your apps.
+4. Run **Actions → LearnHub — Build and Deploy → Run workflow**, or push to `main` after configuration.
 
-The workflow validates the Firebase configuration and JavaScript modules before deployment. It safely skips deployment until `FIREBASE_CONFIG` is configured.
+The deployment workflow validates the configuration, checks JavaScript syntax and JSON data, and deploys the repository root to Pages. The website can still display the public library if Firebase is not configured; account sync and verified certificates require Firebase.
 
-## Render environment variables
+## Firebase
 
-In the existing Render service running the Telegram bot, keep the existing `BOT_TOKEN` and add:
+1. Enable **Authentication → Email/Password**.
+2. Create a Firestore database.
+3. Add the GitHub Pages hostname to Authentication → Settings → Authorized domains.
+4. Publish the repository's `firestore.rules` in Firestore → Rules.
 
-- `ADMIN_TELEGRAM_ID`: numeric Telegram user ID authorized to upload.
-- `GH_TOKEN`: fine-grained GitHub PAT with Contents read/write permission for this public repository.
-- `GITHUB_REPOSITORY`: `officialabi788-lab/learnhub-library` (or the actual owner/repository name).
-- `GITHUB_BRANCH`: `main`.
+The Firebase web configuration is public client configuration. Never put a Firebase service-account private key or GitHub personal access token in website files.
 
-Do not start another Telegram getUpdates poller with the same bot token. Upload processing is integrated into the existing bot process.
+## GitHub Actions secrets for Telegram uploads
 
-## Firebase setup
+Configure these repository Actions secrets:
 
-1. Create or select a Firebase project.
-2. Authentication → Sign-in method → enable Email/Password.
-3. Firestore Database → create a database.
-4. Publish the rules from `firestore.rules` in Firestore Database → Rules.
-5. Add the GitHub Pages domain to Authentication → Settings → Authorized domains.
+- `TELEGRAM_BOT_TOKEN`: a newly regenerated BotFather token (the previous token was exposed in the public repository and must be revoked).
+- `ADMIN_TELEGRAM_ID`: numeric Telegram user ID authorized to publish content.
 
-The Firebase web configuration is public client configuration. Never put a service-account private key in the website or GitHub Actions secret.
+The workflow uses the repository-scoped `GITHUB_TOKEN` automatically; grant the workflow Contents: write permission as defined in the workflow. No personal access token is required for the GitHub Actions uploader.
 
-## Telegram media uploads
+**Important polling constraint:** this workflow calls Telegram `getUpdates`. Do not run a second long-polling process using the same bot token at the same time. If the same token is already used by a Render bot poller, disable one polling process or move uploads to a webhook-based receiver before enabling this scheduled workflow.
 
-Send the bot an MP4 video or PDF document with this exact caption:
+## Publish a video or PDF
+
+Send the Telegram bot an MP4 video or PDF document with caption:
 
 `Title | Category | Description`
 
-Only the configured administrator Telegram user ID can upload. The existing Render bot receives the update, downloads the file, uploads it to a GitHub Release in this public repository, and updates `data/library.json`. The library update triggers the Pages workflow.
+The sender must match `ADMIN_TELEGRAM_ID`. The worker uploads supported media to the repository's `media-library` GitHub Release and updates `data/library.json`. Telegram Bot API file downloads are limited to 20 MB for bots; larger files must be uploaded through a separate trusted upload path.
 
-**Telegram limitation:** Telegram Bot API getFile downloads are limited to 20 MB. Larger files are rejected by the bot; the larger GitHub Release asset limit does not bypass Telegram's download limit.
+## Student progress and certificates
 
-## Student experience and certificates
+- Progress is saved locally first, so the interface remains usable offline.
+- When Firebase is configured and the student is signed in, progress synchronizes to `users/{uid}/progress/{itemId}`.
+- Video completion unlocks at 95% playback or when playback ends.
+- E-book completion unlocks when the student marks it finished.
+- Certificates are downloadable PDF files with a unique Firestore verification record.
 
-- Email/password student registration and sign-in.
-- Progress stored in Firestore under `users/{uid}/progress/{itemId}`.
-- Video certificate unlocks at 95% playback or the ended event.
-- E-book certificate unlocks when the student marks it finished.
-- jsPDF creates a downloadable PDF certificate; its verification ID is stored in Firestore.
+Certificates are browser-issued completion records, not proctored or tamper-proof qualifications. A secure credential requires server-side validation of completion.
 
-Certificates are client-issued completion acknowledgements. Since completion is recorded by the browser, they are not proctored or fraud-proof credentials. A tamper-resistant credential requires a secured backend.
+## Telegram Mini App
 
-## Firestore rules
-
-Publish the supplied `firestore.rules` manually in Firebase Console. Review rules before changing them; they protect student progress and certificate records.
+Set the bot's Mini App URL to the deployed GitHub Pages URL. The app uses Telegram's supported WebApp SDK for ready/expand, theme colors and safe-area layout. The client does not trust `initDataUnsafe` as authentication; Firebase sign-in remains the account identity. Server-side Telegram initData validation is required before using Telegram identity for privileged actions.
