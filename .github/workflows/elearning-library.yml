@@ -6,6 +6,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # GITHUB_TOKEN pushes do not start another workflow. Deploy after the
+  # scheduled Telegram sync finishes successfully so new library JSON is published.
+  workflow_run:
+    workflows: ["Telegram Media Sync"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -43,7 +49,7 @@ jobs:
           node --check sw.js
 
   check-config:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.check.outputs.ready }}
@@ -61,7 +67,7 @@ jobs:
 
   deploy-pages:
     needs: [validate, check-config]
-    if: github.event_name != 'pull_request' && needs.check-config.outputs.ready == 'true'
+    if: github.event_name != 'pull_request' && needs.check-config.outputs.ready == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
