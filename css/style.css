@@ -299,3 +299,70 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
  .mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px) + var(--tg-safe))}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Ethiopian LearnHub identity */
+:root{--ethiopian-green:#075b35;--ethiopian-green-deep:#03472a;--ethiopian-gold:#e7c46f;--ethiopian-red:#c9413b}
+.topbar{
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:24px;
+  min-height:150px;padding:24px clamp(18px,5vw,76px) 28px;
+  color:#fff;background:linear-gradient(135deg,var(--ethiopian-green-deep),var(--ethiopian-green) 58%,#087343);
+  border:0;box-shadow:0 8px 26px rgba(2,48,27,.16)
+}
+.topbar::before,.topbar::after{
+  content:"";position:absolute;left:0;right:0;height:11px;z-index:-1;
+  background-color:#064a2c;
+  background-image:
+   linear-gradient(45deg,transparent 38%,var(--ethiopian-gold) 39%,var(--ethiopian-gold) 44%,transparent 45%),
+   linear-gradient(-45deg,transparent 38%,#d9b65e 39%,#d9b65e 44%,transparent 45%),
+   repeating-linear-gradient(90deg,transparent 0 13px,rgba(231,196,111,.92) 13px 15px,transparent 15px 26px);
+  background-size:22px 11px,22px 11px,52px 11px
+}
+.topbar::before{top:0;border-bottom:1px solid rgba(231,196,111,.65)}
+.topbar::after{bottom:0;border-top:1px solid rgba(231,196,111,.65);transform:scaleY(-1)}
+.brand-lockup{display:flex;align-items:center;gap:15px;min-width:0;color:#fff;text-decoration:none}
+.brand-symbols{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.brand-mark-ethiopia{display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:#087a45;color:#fff;font:800 35px/1 Manrope,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 5px 13px rgba(0,0,0,.17)}
+.ethiopian-cross{display:block;width:48px;height:58px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.brand-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.brand-copy>strong{font:800 clamp(23px,3vw,30px)/1.05 Manrope,sans-serif;letter-spacing:-.8px;color:#fff}
+.brand-copy>small{font:700 9px/1.4 "DM Sans",sans-serif;letter-spacing:1.25px;color:#f4e5bd}
+.brand-copy>.brand-amharic{font:600 12px/1.45 "DM Sans",sans-serif;letter-spacing:.2px;color:#fff}
+.brand-emblems{display:flex;align-items:center;gap:8px;margin-top:6px}
+.brand-emblems svg{display:block;width:39px;height:28px;overflow:visible}
+.topbar .desktop-nav{margin-left:auto}
+.topbar .desktop-nav a{color:rgba(255,255,255,.88)}
+.topbar .desktop-nav a:hover,.topbar .desktop-nav a[aria-current=page]{color:#fff}
+.topbar .icon-btn{color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.1)}
+.topbar .profile-avatar{color:var(--ethiopian-green);background:#f2d98e;border:1px solid rgba(255,255,255,.4)}
+.ethiopian-footer{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:0;margin-top:48px;padding:0;color:#fff;background:linear-gradient(135deg,var(--ethiopian-green-deep),var(--ethiopian-green));overflow:hidden}
+.footer-pattern{height:13px;flex:0 0 13px;background-color:#064a2c;background-image:linear-gradient(45deg,transparent 38%,var(--ethiopian-gold) 39%,var(--ethiopian-gold) 44%,transparent 45%),linear-gradient(-45deg,transparent 38%,var(--ethiopian-gold) 39%,var(--ethiopian-gold) 44%,transparent 45%),repeating-linear-gradient(90deg,transparent 0 13px,rgba(231,196,111,.92) 13px 15px,transparent 15px 26px);background-size:22px 13px,22px 13px,52px 13px}
+.footer-pattern-bottom{transform:scaleY(-1)}
+.footer-inner{min-height:100px;display:flex;align-items:center;justify-content:center;gap:18px;padding:24px clamp(16px,4vw,48px);text-align:center}
+.developer-credit{margin:0;color:#fff;font:600 12px/1.7 "DM Sans",sans-serif;letter-spacing:.15px}
+.footer-back-top{color:#f4dfaa;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
+.footer-back-top:hover{color:#fff;text-decoration:underline}
+body{background:var(--surface)}
+@media(max-width:760px){
+ .topbar{min-height:142px;padding:22px 16px 24px;gap:8px}
+ .brand-lockup{gap:10px}
+ .brand-mark-ethiopia{width:47px;height:47px;border-radius:13px;font-size:31px}
+ .ethiopian-cross{width:40px;height:51px}
+ .brand-copy>strong{font-size:24px}
+ .brand-copy>small{font-size:8px;letter-spacing:.8px}
+ .brand-copy>.brand-amharic{font-size:11px}
+ .brand-emblems{margin-top:4px;gap:6px}
+ .brand-emblems svg{width:34px;height:24px}
+ .topbar .desktop-nav{display:none}
+ .topbar .top-actions{margin-left:auto;align-self:flex-start;padding-top:5px}
+ .footer-inner{flex-direction:column;gap:9px;padding:20px 18px}
+ .developer-credit{font-size:10px;line-height:1.65}
+}
+@media(max-width:390px){
+ .brand-symbols{gap:6px}
+ .brand-mark-ethiopia{width:42px;height:42px}
+ .ethiopian-cross{width:34px;height:46px}
+ .brand-copy>strong{font-size:21px}
+ .brand-copy>small{font-size:7px;letter-spacing:.5px}
+ .brand-copy>.brand-amharic{font-size:10px}
+}
