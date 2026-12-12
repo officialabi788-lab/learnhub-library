@@ -180,8 +180,7 @@ def main():
         if len(parts) != 3 or not all(parts):
             feedback = (
                 "Your file reached LearnHub, but it was not published. "
-                "Please resend it with this caption format:
-"
+                "Please resend it with this caption format:\n"
                 "Course title | Category | Description"
             )
             print(f"Update {update_id}: invalid/missing caption; upload not published.")
