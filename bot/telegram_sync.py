@@ -228,8 +228,7 @@ def main():
                 "Course title | Category | Description"
             )
             print(f"Update {update_id}: invalid/missing caption; upload not published.")
-            if msg.get("chat", {}).get("id"):
-                tg_request("sendMessage", {"chat_id": msg["chat"]["id"], "text": feedback})
+            send_message(msg, feedback)
             continue
         file_info = tg_request("getFile", {"file_id": media["file_id"]})["result"]
         payload = download_bytes(f"{TG_FILE_API}/{file_info['file_path']}", file_info.get("file_size"))
