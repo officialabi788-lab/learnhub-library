@@ -22,7 +22,7 @@ function loadJsPdf(){
 }
 function safeFileName(value){return String(value||"LearnHub-Certificate").normalize("NFKD").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-|-$/g,"").slice(0,80)||"LearnHub-Certificate";}
 function printCertificate(record){
-  const popup=window.open("","_blank","noopener,noreferrer,width=1000,height=760");
+  const popup=window.open("","_blank","width=1000,height=760");
   if(!popup)throw new Error("Allow pop-ups to print your certificate, then try again.");
   const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>LearnHub Certificate</title><style>
