@@ -73,11 +73,11 @@ def handle_text_message(msg, sender_id):
     command = incoming.split(maxsplit=1)[0].split("@", 1)[0].lower() if incoming else ""
     if command in ("/start", "/help"):
         reply = (
-            "Welcome to LearnHub Library! 📚\\n\\n"
-            "I publish learning videos and PDF books to the LearnHub website.\\n"
-            "To submit content, send an MP4 video or PDF with this caption format:\\n"
-            "Title | Category | Description\\n\\n"
-            "Example:\\n"
+            "Welcome to LearnHub Library! 📚\n\n"
+            "I publish learning videos and PDF books to the LearnHub website.\n"
+            "To submit content, send an MP4 video or PDF with this caption format:\n"
+            "Title | Category | Description\n\n"
+            "Example:\n"
             "Digital Marketing Basics | Business | Introduction to digital marketing"
         )
     elif sender_id == ADMIN_ID:
@@ -210,12 +210,20 @@ def main():
             send_message(msg, "Thanks for contacting LearnHub. Only the configured administrator can publish videos and PDF books.")
             continue
 
-        mime = media.get("mime_type", "")
-        if "video" in msg or mime.startswith("video/"):
+        mime = (media.get("mime_type") or "").lower()
+        file_extension = os.path.splitext(media.get("file_name", ""))[1].lower()
+        # Telegram may label an MP4 sent as a Document as application/octet-stream.
+        # Trust the explicit MP4/video extension as well as Telegram's MIME metadata.
+        is_video = (
+            "video" in msg
+            or mime.startswith("video/")
+            or file_extension in (".mp4", ".m4v", ".webm", ".mov", ".ogv")
+        )
+        if is_video:
             media_type = "video"
-            extension = os.path.splitext(media.get("file_name", ""))[1].lower() or ".mp4"
+            extension = file_extension or ".mp4"
             upload_mime = mime if mime.startswith("video/") else "video/mp4"
-        elif mime == "application/pdf" or os.path.splitext(media.get("file_name", ""))[1].lower() == ".pdf":
+        elif mime == "application/pdf" or file_extension == ".pdf":
             media_type = "ebook"
             extension = ".pdf"
             upload_mime = "application/pdf"
@@ -229,6 +237,10 @@ def main():
         file_name = media.get("file_name") or f"learnhub_{update_id}{extension}"
         if not os.path.splitext(file_name)[1]:
             file_name += extension
+        print(
+            f"Update {update_id}: accepted {media_type} candidate "
+            f"(filename={file_name!r}, mime={mime or 'missing'})."
+        )
         caption = (msg.get("caption") or "").strip()
         parts = [part.strip() for part in caption.split("|", 2)]
         if len(parts) != 3 or not all(parts):
