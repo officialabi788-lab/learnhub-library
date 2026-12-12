@@ -1,7 +1,43 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T16:08:26.459066+00:00",
+  "updatedAt": "2026-12-12T16:28:11.040323+00:00",
   "items": [
+    {
+      "id": "tg-602249188",
+      "title": "Digital Marketing Basics",
+      "category": "Business",
+      "description": "Introduction to digital marketing",
+      "type": "video",
+      "url": "https://github.com/officialabi788-lab/learnhub-library/releases/download/media-library/602249188_learnhub_602249188.mp4",
+      "createdAt": "2026-12-12T16:28:10.739316+00:00"
+    },
+    {
+      "id": "tg-602249187",
+      "title": "Digital Marketing Basics",
+      "category": "Business",
+      "description": "Introduction to digital marketing",
+      "type": "ebook",
+      "url": "https://github.com/officialabi788-lab/learnhub-library/releases/download/media-library/602249187_Document_1091.pdf",
+      "createdAt": "2026-12-12T16:28:08.242775+00:00"
+    },
+    {
+      "id": "tg-602249185",
+      "title": "Digital Marketing Basics",
+      "category": "Business",
+      "description": "Introduction to digital marketing",
+      "type": "ebook",
+      "url": "https://github.com/officialabi788-lab/learnhub-library/releases/download/media-library/602249185_Document_1091.pdf",
+      "createdAt": "2026-12-12T16:28:05.890674+00:00"
+    },
+    {
+      "id": "tg-602249184",
+      "title": "Digital Marketing Basics",
+      "category": "Business",
+      "description": "Introduction to digital marketing",
+      "type": "video",
+      "url": "https://github.com/officialabi788-lab/learnhub-library/releases/download/media-library/602249184_learnhub_602249184.mp4",
+      "createdAt": "2026-12-12T16:28:03.764874+00:00"
+    },
     {
       "id": "tg-602249161",
       "title": "video_602249161",
