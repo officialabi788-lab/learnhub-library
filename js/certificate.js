@@ -8,7 +8,7 @@ export async function issueCertificate({ app, user, studentName, item }) {
   const certificateId = "LH-" + crypto.randomUUID().toUpperCase();
   const completedAt = new Date();
   const record = {
-    certificateId, uid: user.uid,
+    certificateId, uid: user.uid, itemId: String(item.id),
     studentName: String(studentName || user.displayName || user.email || "Learner").slice(0,120),
     title: String(item.title).slice(0,240), category: String(item.category || "Learning"),
     type: item.type, completedAt: completedAt.toISOString(), issuer: "LearnHub"
