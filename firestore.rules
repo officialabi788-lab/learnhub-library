@@ -1,23 +1,75 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/progress/{itemId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    function signedIn() {
+      return request.auth != null;
     }
-    match /certificates/{certificateId} {
-      function ownsCompletedProgress() {
-        return request.auth != null
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.itemId is string
-          && exists(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(request.resource.data.itemId))
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(request.resource.data.itemId)).data.completed == true;
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == "mekumhb@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // Student profiles
+    match /users/{userId} {
+      allow create: if isOwner(userId)
+        && request.resource.data.role == "student";
+
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow update: if isAdmin()
+        || (isOwner(userId)
+          && request.resource.data.role == resource.data.role);
+
+      allow delete: if isAdmin();
+
+      // Student learning progress
+      match /progress/{progressId} {
+        allow read, create, update: if isOwner(userId);
+        allow delete: if isOwner(userId) || isAdmin();
       }
+    }
+
+    // Published courses and books
+    match /courses/{courseId} {
       allow read: if true;
-      allow create: if ownsCompletedProgress()
-        && request.resource.data.certificateId == certificateId
-        && request.resource.data.title is string
-        && request.resource.data.studentName is string;
-      allow update, delete: if false;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Quiz questions and answer keys: admin only
+    match /quizzes/{quizId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Quiz attempts
+    match /quizAttempts/{attemptId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.courseId is string;
+
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow update, delete: if isAdmin();
+    }
+
+    // Certificates must be issued by trusted backend only
+    match /certificates/{certificateId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Deny access to everything not explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
