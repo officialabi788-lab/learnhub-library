@@ -6,6 +6,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+
 permissions:
   contents: read
   pages: write
@@ -32,18 +33,19 @@ jobs:
           test -s css/style.css
           test -s js/app.js
           test -s js/certificate.js
+          test -s js/supabase-config.js
           test -s sw.js
           python -m json.tool data/library.json >/dev/null
           python -m json.tool manifest.json >/dev/null
-          python -m py_compile bot/telegram_sync.py
+          python -m py_compile bot/telegram_publisher.py
           node --input-type=module --check < js/app.js
           node --input-type=module --check < js/certificate.js
-          node --input-type=module --check < js/firebase-config.js
+          node --input-type=module --check < js/supabase-config.js
           node --check sw.js
 
   deploy-pages:
     needs: [validate]
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -51,10 +53,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -64,3 +62,31 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  telegram-publisher:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency:
+      group: learnhub-telegram-single-poller
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install bot dependencies
+        run: pip install requests google-genai
+      - name: Validate bot syntax
+        run: python -m py_compile bot/telegram_publisher.py
+      - name: Process Telegram updates
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ADMIN_TELEGRAM_ID: ${{ secrets.ADMIN_TELEGRAM_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: python bot/telegram_publisher.py
