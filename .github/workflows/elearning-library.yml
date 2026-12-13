@@ -2,15 +2,11 @@ name: LearnHub — Build and Deploy
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
   push:
     branches: [main]
   pull_request:
-    branches: [main]
-  # GITHUB_TOKEN pushes do not start another workflow. Deploy after the
-  # scheduled Telegram sync finishes successfully so new library JSON is published.
-  workflow_run:
-    workflows: ["Telegram Media Sync"]
-    types: [completed]
     branches: [main]
 
 permissions:
@@ -39,35 +35,19 @@ jobs:
           test -s css/style.css
           test -s js/app.js
           test -s js/certificate.js
+          test -s js/supabase-config.js
           test -s sw.js
           python -m json.tool data/library.json >/dev/null
           python -m json.tool manifest.json >/dev/null
-          python -m py_compile bot/telegram_sync.py
+          python -m py_compile bot/telegram_publisher.py
           node --input-type=module --check < js/app.js
           node --input-type=module --check < js/certificate.js
-          node --input-type=module --check < js/firebase-config.js
+          node --input-type=module --check < js/supabase-config.js
           node --check sw.js
 
-  check-config:
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
-    runs-on: ubuntu-latest
-    outputs:
-      ready: ${{ steps.check.outputs.ready }}
-    steps:
-      - id: check
-        env:
-          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
-        run: |
-          if [[ -n "$FIREBASE_CONFIG" ]]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "FIREBASE_CONFIG is not set; Pages deployment is safely skipped."
-          fi
-
   deploy-pages:
-    needs: [validate, check-config]
-    if: github.event_name != 'pull_request' && needs.check-config.outputs.ready == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    needs: [validate]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -75,25 +55,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Inject Firebase web configuration
-        env:
-          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
-        run: |
-          python - <<'PY'
-          import json, os
-          config = json.loads(os.environ["FIREBASE_CONFIG"])
-          required = ["apiKey", "authDomain", "projectId", "appId"]
-          missing = [key for key in required if not config.get(key)]
-          if missing:
-              raise SystemExit("FIREBASE_CONFIG is missing: " + ", ".join(missing))
-          with open("js/firebase-config.js", "w", encoding="utf-8") as handle:
-              handle.write("// Generated during deployment." + chr(10))
-              handle.write("export const firebaseConfig = " + json.dumps(config, separators=(",", ":")) + ";" + chr(10))
-          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
@@ -103,3 +64,31 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  telegram-publisher:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency:
+      group: learnhub-telegram-single-poller
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install bot dependencies
+        run: pip install requests google-genai
+      - name: Validate bot syntax
+        run: python -m py_compile bot/telegram_publisher.py
+      - name: Process Telegram updates
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ADMIN_TELEGRAM_ID: ${{ secrets.ADMIN_TELEGRAM_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: python bot/telegram_publisher.py
