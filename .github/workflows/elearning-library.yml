@@ -6,13 +6,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # GITHUB_TOKEN pushes do not start another workflow. Deploy after the
-  # scheduled Telegram sync finishes successfully so new library JSON is published.
-  workflow_run:
-    workflows: ["Telegram Media Sync"]
-    types: [completed]
-    branches: [main]
-
 permissions:
   contents: read
   pages: write
