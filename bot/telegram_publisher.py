@@ -2,6 +2,7 @@ import csv
 import json
 import os
 import re
+from pathlib import Path
 import time
 import uuid
 from urllib.parse import quote
