@@ -19,7 +19,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-ADMIN_ID = os.environ.get("ADMIN_TELEGRAM_ID", "").strip()
+ADMIN_IDS = {value.strip() for value in os.environ.get("ADMIN_TELEGRAM_ID", "").split(",") if value.strip()}
 CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL_ID", "").strip()
 TG_API = f"https://api.telegram.org/bot{BOT_TOKEN}" if BOT_TOKEN else ""
 TG_FILE_API = f"https://api.telegram.org/file/bot{BOT_TOKEN}" if BOT_TOKEN else ""
@@ -130,7 +130,7 @@ def generate_human_reply(history, latest_message):
 
 
 def admin_sender(message):
-    return bool(ADMIN_ID) and str(message.get("from", {}).get("id", "")) == ADMIN_ID
+    return str(message.get("from", {}).get("id", "")) in ADMIN_IDS
 
 
 def media_details(message):
