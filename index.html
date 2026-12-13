@@ -37,7 +37,7 @@
       </span>
     </a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#home" data-route="home">Home</a><a href="#explore" data-route="explore">Explore Courses</a><a href="#categories" data-route="categories">Categories</a><a href="#learning" data-route="learning">My Learning</a><a href="#certificates" data-route="certificates">My Certificates</a><a href="#profile" data-route="profile">Profile</a>
+      <a href="#home" data-route="home">Home</a><a href="#explore" data-route="explore">Explore Courses</a><a href="#categories" data-route="categories">Categories</a><a href="#learning" data-route="learning">My Learning</a><a href="#certificates" data-route="certificates">My Certificates</a><a href="#profile" data-route="profile">Profile</a><a href="#signin" id="auth-nav">Sign In / Create Account</a>
     </nav>
     <div class="top-actions"><button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">◐</button><button id="profile-open" class="profile-avatar" aria-label="Open profile">G</button></div>
   </header>
@@ -71,7 +71,8 @@
 
     <section id="profile" class="profile-section page-section">
       <div class="profile-panel"><div class="profile-symbol">✦</div><div class="profile-copy"><span class="eyebrow">YOUR LEARNHUB ACCOUNT</span><h2 id="profile-heading">Welcome, learner</h2><p id="profile-description">Your progress is saved on this device in Guest Mode. Sign in any time to sync across devices.</p></div><div class="profile-actions"><span id="user-label">Guest learner</span><button id="auth-open" class="btn btn-light">Sign in / Create account</button><button id="signout-btn" class="text-btn hidden">Sign out</button></div></div>
-      <div class="profile-menu">
+<form id="profile-form" class="profile-editor"><div class="profile-editor-heading"><h3>Learning profile</h3><span id="profile-sync-state">Sign in to sync your profile</span></div><label>Profile photo<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Full name<input id="profile-name" type="text" maxlength="100" placeholder="Your full name"></label><label>About you<textarea id="profile-bio" rows="3" maxlength="500" placeholder="Tell us about your learning journey"></textarea></label><label>Learning goals<input id="profile-goals" type="text" maxlength="300" placeholder="e.g. Digital skills, English, business"></label><label>Preferred language<select id="profile-language"><option value="en">English</option><option value="am">አማርኛ</option><option value="om">Afaan Oromo</option></select></label><button class="btn btn-primary" type="submit">Save profile</button></form>
+            <div class="profile-menu">
         <button class="profile-menu-item" data-profile-target="certificates"><span class="menu-icon">✧</span><span><b>My Certificates</b><small>View and download achievements</small></span><strong id="certificate-count">0</strong></button>
         <button class="profile-menu-item" data-profile-target="learning"><span class="menu-icon">◷</span><span><b>In Progress</b><small>Continue your active learning</small></span><strong id="active-count">0</strong></button>
         <button class="profile-menu-item" id="account-settings"><span class="menu-icon">⚙</span><span><b>Account Settings</b><small>Manage your sign-in and profile</small></span><span>→</span></button>
