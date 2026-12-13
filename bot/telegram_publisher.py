@@ -38,7 +38,7 @@ def load_state():
         last_update_id = 0
     else:
         last_update_id = int(rows[0].get("last_update_id", 0))
-    chats = supabase_request("telegram_chat_history", params={"select": "chat_id,history"})
+    chats = supabase_request("telegram_chat_history", params={"select": "chat_id,history", "order": "updated_at.desc", "limit": "1000"})
     return {"last_update_id": last_update_id, "chats": {str(row["chat_id"]): row.get("history", []) for row in (chats or [])}}
 
 
